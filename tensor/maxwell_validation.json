@@ -1,0 +1,127 @@
+{
+  "max_scalar_TE_reflection_error": 3.2953244754398602e-15,
+  "max_voigt_TE_reflection_error": 2.0380985511143445e-15,
+  "max_TM_to_TE_at_perpendicular_incidence": 6.844199308340418e-20,
+  "lossless_transverse_pole_qL_8mT": 0.4469756770113616,
+  "damon_eshbach_qL_8mT": 0.4469756381017174,
+  "convergence_test": "36 nodes/panel x 192 azimuths vs 48 x 384 at 3, 8, 10.55, 16.5, 19.85, 40, 70 mT; rho = 3, 6, 8 um; both directions",
+  "max_absolute_difference_mHz": 1.078606620685818e-08,
+  "bias_scan_comparison": "refined eigenmode values at rho = 3 um vs bias_scan.csv (Cayley-Hamilton propagator), both directions",
+  "max_bias_scan_difference_mHz": 7.846796415411639e-07,
+  "refined_results": [
+    {
+      "bias_mT": 3,
+      "direction": "parallel",
+      "cross_decay_mHz": 1.207158952204725,
+      "exchange_mHz": -0.45439758932035845
+    },
+    {
+      "bias_mT": 3,
+      "direction": "perpendicular",
+      "cross_decay_mHz": 0.4132654494852577,
+      "exchange_mHz": 1.6557029942590267
+    },
+    {
+      "bias_mT": 8,
+      "direction": "parallel",
+      "cross_decay_mHz": 0.9424874113564412,
+      "exchange_mHz": -0.4856129697524425
+    },
+    {
+      "bias_mT": 8,
+      "direction": "perpendicular",
+      "cross_decay_mHz": 0.9777740788250073,
+      "exchange_mHz": 1.323454630138031
+    },
+    {
+      "bias_mT": 10.55,
+      "direction": "parallel",
+      "cross_decay_mHz": 0.7985020979262973,
+      "exchange_mHz": -0.4847055716336934
+    },
+    {
+      "bias_mT": 10.55,
+      "direction": "perpendicular",
+      "cross_decay_mHz": 1.1181525668572603,
+      "exchange_mHz": 1.1293917193905716
+    },
+    {
+      "bias_mT": 16.5,
+      "direction": "parallel",
+      "cross_decay_mHz": 0.4923400972207841,
+      "exchange_mHz": -0.42412173208934556
+    },
+    {
+      "bias_mT": 16.5,
+      "direction": "perpendicular",
+      "cross_decay_mHz": 1.0323056393541135,
+      "exchange_mHz": 0.7261460354926451
+    },
+    {
+      "bias_mT": 19.85,
+      "direction": "parallel",
+      "cross_decay_mHz": 0.3873134599942643,
+      "exchange_mHz": -0.36575651550802807
+    },
+    {
+      "bias_mT": 19.85,
+      "direction": "perpendicular",
+      "cross_decay_mHz": 0.823124917000418,
+      "exchange_mHz": 0.5961022424668942
+    },
+    {
+      "bias_mT": 40,
+      "direction": "parallel",
+      "cross_decay_mHz": 0.23658025159249532,
+      "exchange_mHz": -0.15369123980819419
+    },
+    {
+      "bias_mT": 40,
+      "direction": "perpendicular",
+      "cross_decay_mHz": 0.3032751778034714,
+      "exchange_mHz": 0.4976473370977383
+    },
+    {
+      "bias_mT": 70,
+      "direction": "parallel",
+      "cross_decay_mHz": 0.21466088235081834,
+      "exchange_mHz": -0.031050335895986856
+    },
+    {
+      "bias_mT": 70,
+      "direction": "perpendicular",
+      "cross_decay_mHz": 0.27150332462954047,
+      "exchange_mHz": 0.43777169765146806
+    }
+  ],
+  "figure_quadrature": {
+    "production": "26 radial nodes per interval, 48 midpoints per quadrant",
+    "reference": "48 radial nodes per interval, 384 azimuths over the full circle",
+    "biases_mT": [
+      8.0,
+      16.5,
+      19.67,
+      40.0
+    ],
+    "parallel_separations_um": [
+      3.0,
+      6.0,
+      8.0
+    ],
+    "max_cross_decay_difference_mHz": 1.7226732262898281e-09,
+    "max_exchange_difference_mHz": 3.86049164857738e-10,
+    "production_zero_6um_mT": 19.666857461760085,
+    "reference_zero_6um_mT": 19.666857461758852,
+    "zero_difference_mT": 1.2327916465437738e-12
+  },
+  "lower_wall_transverse_peak_8mT": {
+    "conducting_substrate": {
+      "q": 0.25274890209566203,
+      "reflection_magnitude": 1.7359069236062283
+    },
+    "nonconducting_substrate": {
+      "q": 0.6831361568853382,
+      "reflection_magnitude": 1.1943117794909763
+    }
+  }
+}

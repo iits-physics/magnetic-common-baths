@@ -1,83 +1,67 @@
-# Finite-frequency magnetic common baths in ferromagnetic planar cavities
+# Magnetic-field control of collective decay and coherent exchange in ferromagnetic planar cavities
 
-Reproduction code and data for O. J. Kwon, "Finite-frequency magnetic
-common baths in ferromagnetic planar cavities."
+Reproduction code and data for the paper by O. J. Kwon.
 
-## Contents
+The main calculation uses the gyrotropic Polder tensor for two conducting ferromagnetic films. Figures 1–4 show the geometry and fixed-frequency response. Table 2 compares the reference probe with both circular transitions of aligned NV centers.
 
-- `reproduce_figures.py` — regenerates the five data-bearing manuscript figures, optionally
-  recomputes their underlying data, and runs numerical consistency checks.
-- `validation_results.json` — numerical diagnostics from the validated release.
-- `data_fig3.csv`, `data_fig4.csv`, `data_figA1.csv`, `data_figA2.csv` —
-  precomputed data underlying the figures.
-- `requirements.txt` — Python dependencies.
+## Quick start
 
-## Usage
+Use Python 3.10 or later. Run each command block from the project root (inside `anc/` for the arXiv source).
 
-Run these commands from the repository directory with Python 3.10 or later.
-Install the dependencies first:
-
-```
-python -m pip install -r requirements.txt
+```sh
+python3 -m pip install -r requirements.txt
+python3 tensor/reproduce_main_figures.py --from-data
+python3 tensor/check_maxwell.py
+python3 nv_following/validate_circular.py
 ```
 
+The first script redraws Figures 1–4 as PDFs in the project root. Omit `--from-data` to recalculate the figure tables using the archived 3 µm bias scan. The two checks print their results as JSON.
+
+## `tensor/` — main results (Figs. 1–4, Appendix C tensor checks)
+
+- `cayley_hamilton_scan.py` generates `bias_scan.csv`, the 3 μm bias scan from 3 to 70 mT used in Fig. 4(a,b) and the scalar comparison.
+- `compare_maxwell.py` is an independent film-eigenmode Maxwell solver. `reproduce_main_figures.py` uses it to compute Figs. 2 and 3 and the 6 μm curve in Fig. 4(c), and draws Figs. 1–4 (`--from-data` redraws them from the `fig*.csv` tables).
+- `check_maxwell.py` prints the checks archived in `maxwell_validation.json`. It records the reflection-coefficient limits, the Damon–Eshbach pole, quadrature refinement, and agreement between the two solvers stated in Appendix C.
+
+See [the tensor calculation guide](tensor/README.md) for column definitions and commands.
+
+## `nv_following/` — aligned NV transitions and surface-pinning sensitivity
+
+`circular_response.py` evaluates the circular projection at each transition frequency using the wall solver in the sibling `tensor/` directory. The endpoint table gives the single-pair rates at 3 µm for both transitions. The 6 µm scan contains 95 fields per transition. `validate_circular.py` checks the projection, scalar limit and quadrature. `compare_pinning.py` generates the finite-exchange sensitivity estimates for free and fully pinned surfaces. The computational conventions and CSV units are given in `CIRCULAR_PROJECTION.md` and `exchange_validation.md`.
+
+```sh
+cd nv_following
+python3 circular_response.py --output tensor_endpoints.csv
+python3 circular_response.py --distance-um 6 --range 16.5 40 .25 --order 24 --nphi 96 --output tensor_6um_scan.csv
+python3 validate_circular.py > validation.json
+python3 compare_pinning.py 36 160 > pinning_fine.csv
 ```
-python reproduce_figures.py             # load precomputed CSVs, generate figures
-python reproduce_figures.py --recompute # recompute from physics, update CSVs
-python reproduce_figures.py --outdir DIR # write figures to DIR (default: figures/)
-python reproduce_figures.py --report    # print the cavity-induced linewidth ratio
-python reproduce_figures.py --validate --validation-json validation_results.json
+
+## `nv_disk_average/` — finite ensemble size
+
+`disk_average.py` replaces each point ensemble of 1000 NV centers by a uniform midplane disk, with centers 3 µm apart along the magnetization, and recomputes the 16.5→40 mT changes of Table 2 for diameters from 0 to 3 µm. It averages over all inter-disk pairs through the squared disk form factor in wave-number space and uses the solver in the sibling `nv_following/` directory. The zero-diameter row reproduces both NV rows of Table 2.
+
+```sh
+cd nv_disk_average
+python3 disk_average.py > disk_average.csv
 ```
 
-The default command writes both PDF and PNG versions of
-`Fig2_reflection_map`, `Fig3_single_spin_kernels`,
-`Fig4_bright_observables`, `FigA1_static_limit_check`, and
-`FigA2_transverse_projection`.
+## `referee_checks/` — sensitivity and mode projections
 
-The output names correspond to the final manuscript as follows:
+These commands print numerical results without modifying the reference data.
 
-| Manuscript figure | Output stem | Data source |
-| --- | --- | --- |
-| Fig. 2 | `Fig2_reflection_map` | Calculated directly from the reflection amplitudes |
-| Fig. 3 | `Fig3_single_spin_kernels` | `data_fig3.csv`; analytic free-space exchange added for panel (c) |
-| Fig. 4 | `Fig4_bright_observables` | `data_fig4.csv` |
-| Fig. 5 | `FigA1_static_limit_check` | `data_figA1.csv`; integral and image series evaluated for panel (a) |
-| Fig. 6 | `FigA2_transverse_projection` | `data_figA2.csv` |
+```sh
+python3 referee_checks/diagnostics.py
+python3 referee_checks/angular.py
+python3 referee_checks/scalar_control.py
+python3 referee_checks/boundary_subspace.py
+```
 
-The `FigA1` and `FigA2` filenames are retained for compatibility; they refer
-to Figs. 5 and 6 in the manuscript.
+- `diagnostics.py` varies film and substrate conductivities together, separates frequency and polarization effects, and projects a uniform source disk onto two receiving profiles, 1 and 2x/R, where x is measured from the receiver center. Branches 0, +1 and −1 denote the fixed zz probe and upper and lower NV transitions. The disk output gives coupling matrix elements in Hz, before the factor of two for mode differences. The odd-to-uniform ratios measure relative matrix elements and do not predict spectral errors.
+- `angular.py` decomposes the full fixed-frequency zz response after all round trips. Its three entries (mHz per pair) give the angular mean weighted by the Bessel function, the directional remainder and their sum.
+- `scalar_control.py` changes the linear loss coefficient of the scalar denominator from twice the Kittel frequency to twice the bias frequency plus the magnetization frequency. It scans 3–70 mT in 0.05 mT steps and refines the minimum and sign changes.
+- `boundary_subspace.py` locates the 6 µm fixed-frequency zz zeros for free and pinned spins with exchange stiffness 8.2 pJ/m. It propagates the electromagnetic and magnetization fields across each film and checks the residual at each zero with the film eigenmode solver in `nv_following/exchange_walls.py`.
 
-Figure 1 is a conceptual schematic and contains no numerical data, so it is
-not included in the reproduction script.
+## `scalar_reference/` — scalar comparison model
 
-The main separation plot includes the total exchange, computed by adding the
-analytic free-space contribution to the stored cavity correction. The static
-comparison plots both representations and retains the stored relative differences.
-No CSV values are changed by plotting or validation.
-
-Validation compares all four CSV files with fresh calculations, checks the static
-image series, and reproduces the Appendix D grid and propagating-wave interval checks.
-Grid errors compare the real and imaginary parts separately at the nine stated
-bias/separation combinations against 24,000 grid points. Propagating contributions
-are normalized to the corresponding parts of the production scattering integral;
-they are not bounds on the total integration error. The diagnostic also records
-the free-space, cavity-induced, and total exchange at 3 micrometres and 16.5 mT.
-
-The signed cavity correction can change sign while the total exchange remains
-positive. Figure 4 plots the exchange correction itself; the correction to the
-mode frequency difference is twice this value.
-
-## Model and plotted quantities
-
-The calculation uses a phenomenological scalar permeability and TE reflection.
-The main Green-tensor projection is `zz`; the transverse TE result is the
-per-component average `(xx+yy)/2`. It does not include the TM contribution.
-Figure 2 labels the reflection amplitude as `r_s`, as in the manuscript.
-
-The `--report` ratio is the cavity-induced linewidth difference
-`2*abs(delta_gamma_12)` divided by the local decay correction `delta_gamma_11`.
-It is approximately 0.66 at a separation of 3 micrometres and a bias of 16.5 mT.
-The dotted lines in Fig. 4 mark this ON bias, near the film resonance.
-The ensemble curves assume uniform phases and couplings. Resolving the two
-resonances requires comparing their total frequency separation with their
-individual linewidths.
+The [scalar benchmark](scalar_reference/README.md) reproduces the static image-series check in Appendix B and the convergence checks in Appendix C. Its historical plot filenames belong to the scalar calculation. Use `tensor/reproduce_main_figures.py` for the figures in the paper.

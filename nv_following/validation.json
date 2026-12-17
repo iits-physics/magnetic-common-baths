@@ -1,0 +1,38 @@
+[
+  {
+    "ms": 1,
+    "bias_mT": 16.5,
+    "scalar_max_relative": 3.3679855128210366e-08,
+    "projected_generalized_parts_relative": 2.019615556172184e-16,
+    "inversion_max_relative": 1.3861558656814038e-15,
+    "quadrature_max_absolute_mHz": 1.5453457291592088e-08,
+    "free_exchange_quasistatic_relative": 2.195068759812556e-08
+  },
+  {
+    "ms": -1,
+    "bias_mT": 16.5,
+    "scalar_max_relative": 1.1056057053951443e-07,
+    "projected_generalized_parts_relative": 2.989550873886465e-16,
+    "inversion_max_relative": 1.2183430116878847e-15,
+    "quadrature_max_absolute_mHz": 9.40764866008692e-09,
+    "free_exchange_quasistatic_relative": 1.145764286925424e-08
+  },
+  {
+    "ms": 1,
+    "bias_mT": 40.0,
+    "scalar_max_relative": 2.8242324695035326e-07,
+    "projected_generalized_parts_relative": 7.367354244780974e-16,
+    "inversion_max_relative": 1.1153332119113448e-15,
+    "quadrature_max_absolute_mHz": 3.39301972074324e-08,
+    "free_exchange_quasistatic_relative": 3.1484286459559034e-08
+  },
+  {
+    "ms": -1,
+    "bias_mT": 40.0,
+    "scalar_max_relative": 1.1972770934894798e-07,
+    "projected_generalized_parts_relative": 8.001711416584607e-17,
+    "inversion_max_relative": 1.4369093359213835e-15,
+    "quadrature_max_absolute_mHz": 7.0429680976147324e-09,
+    "free_exchange_quasistatic_relative": 6.046602418466909e-09
+  }
+]

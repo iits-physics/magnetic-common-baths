@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Reproduce figures for:
-  O. J. Kwon, "Finite-frequency magnetic common baths in ferromagnetic planar cavities"
+Scalar benchmarks for O. J. Kwon, "Magnetic-field control of collective decay and coherent exchange in ferromagnetic planar cavities".
+For Figures 1–4 of the paper, use tensor/reproduce_main_figures.py from the project root.
 
 Usage
 -----
@@ -622,7 +622,7 @@ def validate_numerical_details():
 # ---------------------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Reproduce the numerical manuscript figures and validate the underlying data."
+        description="Reproduce the scalar benchmark plots and validate the underlying data."
     )
     parser.add_argument("--recompute", action="store_true",
                         help="recompute data from physics and overwrite CSV files")
