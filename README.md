@@ -61,11 +61,27 @@ python3 compare_pinning.py 36 160 > pinning_fine.csv
 
 [Disk averages](nv_disk_average/disk_average.csv) are projections onto uniform excitations of two disks with 1,000 aligned NV centers each. Their centers lie 3 µm apart along the magnetization. The calculation averages the scattering response over all inter-disk pairs using the squared disk form factor for diameters from 0 to 3 µm.
 
-In the point limit, the projected changes in **Hz** have the same numerical values as the single-pair results in **mHz** because the uniform projection multiplies equal pair couplings by 1,000. Interpreting these projections as spectral shifts requires negligible mixing with other modes.
+In the point limit, the projected changes in **Hz** have the same numerical values as the single-pair results in **mHz** because the uniform projection multiplies equal pair couplings by 1,000. Interpreting these projections as the splitting of two uniform modes requires negligible mixing with other modes.
 
 ```sh
 cd nv_disk_average
 python3 disk_average.py > disk_average.csv
+```
+
+## `random_nv/` — spectra of randomly populated disks (Sec. 4.3, Appendix C)
+
+For ten fixed layouts of 1,000 aligned NV centers per disk, the solver diagonalizes the full complex matrix at both biases on each branch. The two drive phases excite many modes. The first-moment difference in the symmetric integration limit equals twice the projected exchange in Hz, even when the peaks depend on the full line shape. The [calculation guide](random_nv/README.md) describes the checks and [reference results](random_nv/results.csv).
+
+Run in a writable copy. The commands regenerate the kernel tables and pole files, check all 40 first-moment differences and compare the projected and peak-based changes with the reference CSV.
+
+```sh
+cd random_nv
+python3 -B kernel.py
+for s in 1 -1; do
+  python3 -B solve.py "$s" 12345 12346 12347 12348 12349 12350 12351 12352 12353 12354
+done
+python3 -B readout.py
+python3 -B figures.py  # optional plots
 ```
 
 ## `referee_checks/` — sensitivity and mode projections
