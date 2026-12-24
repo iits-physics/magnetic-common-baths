@@ -1,7 +1,7 @@
 """Recompute tabulated Maxwell results and render manuscript Figs. 1–4.
 
 Run from any directory. Use --from-data to redraw the figures from the archived
-tables. The bias plots use the same spin number for both ensembles (N = 1000).
+tables. Figure 4 shows single-pair spectral differences in mHz.
 """
 import argparse
 from pathlib import Path
@@ -85,19 +85,19 @@ def spin_pair_table(grid):
     write_table("fig3_spin_pair", columns)
 
 
-def ensemble_table(grid):
+def spectral_difference_table(grid):
     benchmark = np.genfromtxt(HERE / "bias_scan.csv", names=True, delimiter=",")
     root = brentq(lambda b: response_parallel(b, grid, [6.])[0][0], 19., 21.)
     selected = np.unique(np.r_[benchmark["B_mT"][::5], root])
-    # Convert mHz to Hz after weighting a pair coupling by N=1000.
+    # Each symmetric-minus-antisymmetric difference is twice the pair coupling.
     columns = {"B_mT": selected}
-    for name, factor in (("scalar_cross_mHz", 2), ("parallel_cross_mHz", 2),
-                         ("scalar_exchange_mHz", 1), ("parallel_exchange_mHz", 1)):
-        columns[name.replace("_mHz", "_3um_Hz")] = factor*np.interp(
-            selected, benchmark["B_mT"], benchmark[name])
-    columns["parallel_cross_6um_Hz"] = np.array([
+    for source, target in (("cross", "linewidth"), ("exchange", "frequency")):
+        for model in ("scalar", "parallel"):
+            columns[f"{model}_{target}_3um_mHz"] = 2*np.interp(
+                selected, benchmark["B_mT"], benchmark[f"{model}_{source}_mHz"])
+    columns["parallel_linewidth_6um_mHz"] = np.array([
         2*response_parallel(b, grid, [6.])[0][0] for b in selected])
-    write_table("fig4_ensemble", columns)
+    write_table("fig4_spin_pair", columns)
 
 
 def panel(ax, letter, title):
@@ -194,25 +194,24 @@ def figure3():
 
 
 def figure4():
-    d=np.genfromtxt(HERE/"fig4_ensemble.csv",names=True,delimiter=",")
+    d=np.genfromtxt(HERE/"fig4_spin_pair.csv",names=True,delimiter=",")
     fig,axes=plt.subplots(1,3,figsize=(7.2,3.25),layout="constrained")
-    for i,(ax,key,title) in enumerate(zip(axes,["cross","exchange","cross"],
+    for i,(ax,key,title) in enumerate(zip(axes,["linewidth","frequency","linewidth"],
                        ["Linewidth difference"+ "\n" +r"$\rho=3\,\mu$m", "Frequency difference" + "\n" + r"$\rho=3\,\mu$m", "Linewidth difference" + "\n" + r"$\rho=6\,\mu$m"])):
         rng="6um" if i==2 else "3um"
         ax.axhline(0,color=".55",lw=.7);ax.axvline(16.5,ls=":",lw=1,color=".4")
-        scale = 2 if key == "exchange" else 1
-        ax.plot(d["B_mT"],scale*d["parallel_"+key+"_"+rng+"_Hz"],color=COLORS[0],lw=1.65,label="Tensor")
+        ax.plot(d["B_mT"],d["parallel_"+key+"_"+rng+"_mHz"],color=COLORS[0],lw=1.65,label="Tensor")
         if i<2:
-            ax.plot(d["B_mT"],scale*d["scalar_"+key+"_3um_Hz"],"--",color=COLORS[1],lw=1.45,label="Scalar")
+            ax.plot(d["B_mT"],d["scalar_"+key+"_3um_mHz"],"--",color=COLORS[1],lw=1.45,label="Scalar")
         ax.set(xlim=(3,70),xticks=[10,30,50,70],xlabel=r"Bias $B$ (mT)")
         panel(ax,"abc"[i],title)
-    root=d["B_mT"][np.argmin(np.abs(d["parallel_cross_6um_Hz"]))]
+    root=d["B_mT"][np.argmin(np.abs(d["parallel_linewidth_6um_mHz"]))]
     axes[2].plot(root,0,"o",mfc="white",mec=COLORS[0],ms=4,zorder=4)
     axes[2].annotate(f"{root:.2f} mT",(root,0),xytext=(5,17),textcoords="offset points",
                      fontsize=7.4,arrowprops=dict(arrowstyle="-",lw=.6))
-    for ax,label in zip(axes,[r"$2\delta\gamma_{AB}^{\rm br}/(2\pi)$ (Hz)",
-                              r"$2\Omega_{AB}^{\rm br,sc}/(2\pi)$ (Hz)",
-                              r"$2\delta\gamma_{AB}^{\rm br}/(2\pi)$ (Hz)"]):
+    for ax,label in zip(axes,[r"$2\delta\gamma_{12}/(2\pi)$ (mHz)",
+                              r"$2\Omega_{12}^{\rm sc}/(2\pi)$ (mHz)",
+                              r"$2\delta\gamma_{12}/(2\pi)$ (mHz)"]):
         ax.set_ylabel(label)
     axes[0].legend(fontsize=7.8)
     save(fig,"Fig4_bright_observables.pdf")
@@ -226,7 +225,7 @@ if __name__=="__main__":
         reflection_table()
         grid=tensor_grid()
         spin_pair_table(grid)
-        ensemble_table(grid)
+        spectral_difference_table(grid)
     schematic()
     figure2()
     figure3()

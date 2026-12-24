@@ -1,21 +1,36 @@
 # Magnetic-field control of collective decay and coherent exchange in ferromagnetic planar cavities
 
-Reproduction code and data for the paper by O. J. Kwon.
+Code and data for the paper by O. J. Kwon. The calculation uses the gyrotropic Polder tensor to model two conducting ferromagnetic films separated by a 3 µm gap.
 
-The main calculation uses the gyrotropic Polder tensor for two conducting ferromagnetic films. Figures 1–4 show the geometry and fixed-frequency response. Table 2 compares the reference probe with both circular transitions of aligned NV centers.
+## Main results
+
+Figure 4 and Table 2 report **single-pair** cavity corrections in **mHz**. For two spins 3 µm apart along the magnetization, raising the bias from 16.5 to 40 mT narrows the symmetric mode relative to the antisymmetric mode and increases their signed frequency difference.
+
+| Probe | Change in linewidth difference (mHz) | Change in frequency difference (mHz) |
+| --- | ---: | ---: |
+| Fixed 2.87 GHz, surface-normal moment | −0.512 | +0.541 |
+| Upper NV transition | −0.844 | +0.713 |
+| Lower NV transition | −0.545 | +1.112 |
+
+Both differences use the symmetric mode minus the antisymmetric mode. To reproduce Table 2, subtract the 16.5 mT value from the 40 mT value and double the result for each coupling. Use `parallel_cross_mHz` and `parallel_exchange_mHz` in [the fixed-frequency scan](tensor/bias_scan.csv), and `cross_sc_mHz` and `exchange_sc_mHz` in [the NV endpoints](nv_following/tensor_endpoints.csv) for each branch. [Figure 4 data](tensor/fig4_spin_pair.csv) already include the factor of two.
+
+At 6 µm, the fixed-frequency cross-decay correction changes sign near 19.67 mT. With the reference film parameters, both circular transitions of aligned nitrogen-vacancy (NV) centers retain positive corrections throughout the sampled interval as their frequencies follow the bias.
 
 ## Quick start
 
-Use Python 3.10 or later. Run each command block from the project root (inside `anc/` for the arXiv source).
+Use Python 3.10 or later. Run each command block from the project root.
 
 ```sh
 python3 -m pip install -r requirements.txt
 python3 tensor/reproduce_main_figures.py --from-data
 python3 tensor/check_maxwell.py
 python3 nv_following/validate_circular.py
+python3 referee_checks/intra_exchange.py
 ```
 
-The first script redraws Figures 1–4 as PDFs in the project root. Omit `--from-data` to recalculate the figure tables using the archived 3 µm bias scan. The two checks print their results as JSON.
+The first script redraws Figures 1–4 as PDFs in the project root. Omit `--from-data` to recalculate the figure tables using the archived 3 µm bias scan. The Maxwell and circular-projection checks print JSON. The last command reports the spatial variation of direct exchange within each ensemble.
+
+The commands below that redirect output or specify a CSV filename overwrite the corresponding local data files.
 
 ## `tensor/` — main results (Figs. 1–4, Appendix C tensor checks)
 
@@ -39,7 +54,9 @@ python3 compare_pinning.py 36 160 > pinning_fine.csv
 
 ## `nv_disk_average/` — finite ensemble size
 
-`disk_average.py` replaces each point ensemble of 1000 NV centers by a uniform midplane disk, with centers 3 µm apart along the magnetization, and recomputes the 16.5→40 mT changes of Table 2 for diameters from 0 to 3 µm. It averages over all inter-disk pairs through the squared disk form factor in wave-number space and uses the solver in the sibling `nv_following/` directory. The zero-diameter row reproduces both NV rows of Table 2.
+[Disk averages](nv_disk_average/disk_average.csv) are projections onto uniform excitations of two disks with 1,000 aligned NV centers each. Their centers lie 3 µm apart along the magnetization. The calculation averages the scattering response over all inter-disk pairs using the squared disk form factor for diameters from 0 to 3 µm.
+
+In the point limit, the projected changes in **Hz** have the same numerical values as the single-pair results in **mHz** because the uniform projection multiplies equal pair couplings by 1,000. Interpreting these projections as spectral shifts requires negligible mixing with other modes.
 
 ```sh
 cd nv_disk_average
@@ -55,12 +72,14 @@ python3 referee_checks/diagnostics.py
 python3 referee_checks/angular.py
 python3 referee_checks/scalar_control.py
 python3 referee_checks/boundary_subspace.py
+python3 referee_checks/intra_exchange.py
 ```
 
 - `diagnostics.py` varies film and substrate conductivities together, separates frequency and polarization effects, and projects a uniform source disk onto two receiving profiles, 1 and 2x/R, where x is measured from the receiver center. Branches 0, +1 and −1 denote the fixed zz probe and upper and lower NV transitions. The disk output gives coupling matrix elements in Hz, before the factor of two for mode differences. The odd-to-uniform ratios measure relative matrix elements and do not predict spectral errors.
 - `angular.py` decomposes the full fixed-frequency zz response after all round trips. Its three entries (mHz per pair) give the angular mean weighted by the Bessel function, the directional remainder and their sum.
 - `scalar_control.py` changes the linear loss coefficient of the scalar denominator from twice the Kittel frequency to twice the bias frequency plus the magnetization frequency. It scans 3–70 mT in 0.05 mT steps and refines the minimum and sign changes.
 - `boundary_subspace.py` locates the 6 µm fixed-frequency zz zeros for free and pinned spins with exchange stiffness 8.2 pJ/m. It propagates the electromagnetic and magnetization fields across each film and checks the residual at each zero with the film eigenmode solver in `nv_following/exchange_walls.py`.
+- `intra_exchange.py` computes quasistatic dipolar exchange sums for 1000 aligned NV centers per realization. For each geometry it reports the median and quartiles of the unscaled within-sample median absolute deviation over 40 independent placements (seed 12345). The 3 µm disk gives 386 Hz. This statistic measures row-sum variation and does not predict a linewidth.
 
 ## `scalar_reference/` — scalar comparison model
 
