@@ -4,7 +4,7 @@ Code and data for the paper by O. J. Kwon. The calculation uses the gyrotropic P
 
 ## Main results
 
-Figure 4 shows the cavity corrections for a **single pair** in **mHz**. Table 2 includes the free-space contributions and gives the total spectral differences at each bias and their changes. For two spins 3 µm apart along the magnetization, raising the bias from 16.5 to 40 mT reduces the linewidth difference and increases the frequency difference between the two modes.
+Figure 4 shows the cavity corrections for a **single pair** in **mHz**. Table 2 includes the free-space contributions and gives the total spectral differences at each bias and their changes. For two spins 3 µm apart along the magnetization with the reference film parameters, raising the bias from 16.5 to 40 mT reduces the linewidth difference and increases the frequency difference between the two modes.
 
 | Probe | Change in linewidth difference (mHz) | Change in frequency difference (mHz) |
 | --- | ---: | ---: |
@@ -16,7 +16,7 @@ Both differences use the symmetric mode minus the antisymmetric mode. To reprodu
 
 With the reference film parameters, the frequency separation divided by the mean lifetime-limited linewidth rises from 0.30 to 1.26 for the fixed probe, from 0.61 to 1.30 for the upper NV transition and from 0.46 to 2.40 for the lower transition. Whether two peaks are visible in a measured spectrum also depends on additional broadening and the relative strengths of the two modes.
 
-At 6 µm, the fixed-frequency cross-decay correction changes sign near 19.67 mT. With the reference film parameters, both circular transitions of aligned nitrogen-vacancy (NV) centers retain positive corrections throughout the sampled interval as their frequencies follow the bias.
+At 6 µm with the reference film parameters, the fixed-frequency cross-decay correction changes sign near 19.67 mT. Both circular transitions of aligned nitrogen-vacancy (NV) centers retain positive corrections throughout the sampled interval as their frequencies follow the bias.
 
 ## Quick start
 
@@ -27,13 +27,14 @@ python3 -m pip install -r requirements.txt
 python3 tensor/reproduce_main_figures.py --from-data
 python3 tensor/check_maxwell.py
 python3 nv_following/validate_circular.py
+python3 referee_checks/returns.py
 python3 referee_checks/mode_ratio.py --equal-area-peaks --sensitivity
 python3 referee_checks/film_sensitivity.py
 python3 referee_checks/measurement_limits.py
 python3 referee_checks/intra_exchange.py
 ```
 
-The first script redraws Figures 1–4 as PDFs in the project root. Omit `--from-data` to recalculate the figure tables using the archived 3 µm bias scan. The Maxwell and circular-projection checks print JSON. The mode-ratio check computes the total widths and frequency separation at both biases. The film-sensitivity check varies Gilbert damping and tests the nonconducting limit. The measurement check evaluates the single-pair examples in Sec. 5.1 and Appendix D. The last command reports the spatial variation of direct exchange within each ensemble.
+The first script redraws Figures 1–4 as PDFs in the project root. Omit `--from-data` to recalculate the figure tables using the archived 3 µm bias scan. The Maxwell and circular-projection checks print JSON. The reflection check compares the two independent walls with the full cavity. The mode-ratio check computes the total widths and frequency separation at both biases. The film-sensitivity check varies Gilbert damping and tests the nonconducting limit. The measurement check evaluates the single-pair examples in Sec. 5.1 and Appendix D. The last command reports the spatial variation of direct exchange within each ensemble.
 
 The commands below that redirect output or specify a CSV filename overwrite the corresponding local data files.
 
@@ -101,7 +102,17 @@ python3 referee_checks/intra_exchange.py
 ```
 
 - `diagnostics.py` varies film and substrate conductivities together, separates frequency and polarization effects, and projects a uniform source disk onto two receiving profiles, 1 and 2x/R, where x is measured from the receiver center. Branches 0, +1 and −1 denote the fixed zz probe and upper and lower NV transitions. The disk output gives coupling matrix elements in Hz, before the factor of two for mode differences. The odd-to-uniform ratios measure relative matrix elements and do not predict spectral errors.
-- `returns.py` compares the sum of the first returns from the two walls with the full cavity response on two quadrature grids. Each wall retains all internal film reflections. At 3 µm the script checks the bias-induced changes for all three probes, adding the free-space term once. At 6 µm it locates the fixed-frequency zero, separates first and subsequent reflections there, and resolves the diagonal and helicity-dependent contributions at 40 mT and 2.87 GHz.
+- `returns.py` defines the multiple-reflection contribution as the full cavity scattering response minus the sum of the two isolated-wall responses. It retains all reflections inside each film and solves the cavity equations directly without assuming convergence of a round-trip series. On two quadrature grids it checks all three probes at 3 µm, adding the free-space term once. At 6 µm it locates the fixed-frequency zero, checks the cancellation there and resolves the diagonal and helicity-dependent contributions at 40 mT and 2.87 GHz.
+
+  Changes in the symmetric-minus-antisymmetric linewidth difference at 3 µm from 16.5 to 40 mT depend on the film parameters. Only the parameters shown change from their reference values.
+
+  | Probe and condition | Sum of first returns (mHz) | Full cavity (mHz) |
+  |---|---:|---:|
+  | Fixed frequency, reference | +0.022 | −0.512 |
+  | Fixed frequency, both film and substrate conductivities doubled | −0.136 | −0.618 |
+  | Lower NV, reference | −0.337 | −0.545 |
+  | Lower NV, α = 0.0216 | +0.084 | −0.101 |
+
 - `angular.py` decomposes the full fixed-frequency zz response after all round trips. Its three entries (mHz per pair) give the angular mean weighted by the Bessel function, the directional remainder and their sum.
 - `scalar_control.py` changes the linear loss coefficient of the scalar denominator from twice the Kittel frequency to twice the bias frequency plus the magnetization frequency. It scans 3–70 mT in 0.05 mT steps and refines the minimum and sign changes.
 - `boundary_subspace.py` locates the 6 µm fixed-frequency zz zeros for free and pinned spins with exchange stiffness 8.2 pJ/m. It propagates the electromagnetic and magnetization fields across each film and checks the residual at each zero with the film eigenmode solver in `nv_following/exchange_walls.py`.
