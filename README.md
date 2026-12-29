@@ -91,6 +91,7 @@ These commands print numerical results without modifying the reference data.
 ```sh
 python3 referee_checks/diagnostics.py
 python3 referee_checks/angular.py
+python3 referee_checks/returns.py
 python3 referee_checks/scalar_control.py
 python3 referee_checks/boundary_subspace.py
 python3 referee_checks/mode_ratio.py --equal-area-peaks --sensitivity
@@ -100,6 +101,7 @@ python3 referee_checks/intra_exchange.py
 ```
 
 - `diagnostics.py` varies film and substrate conductivities together, separates frequency and polarization effects, and projects a uniform source disk onto two receiving profiles, 1 and 2x/R, where x is measured from the receiver center. Branches 0, +1 and −1 denote the fixed zz probe and upper and lower NV transitions. The disk output gives coupling matrix elements in Hz, before the factor of two for mode differences. The odd-to-uniform ratios measure relative matrix elements and do not predict spectral errors.
+- `returns.py` compares the sum of the first returns from the two walls with the full cavity response on two quadrature grids. Each wall retains all internal film reflections. At 3 µm the script checks the bias-induced changes for all three probes, adding the free-space term once. At 6 µm it locates the fixed-frequency zero, separates first and subsequent reflections there, and resolves the diagonal and helicity-dependent contributions at 40 mT and 2.87 GHz.
 - `angular.py` decomposes the full fixed-frequency zz response after all round trips. Its three entries (mHz per pair) give the angular mean weighted by the Bessel function, the directional remainder and their sum.
 - `scalar_control.py` changes the linear loss coefficient of the scalar denominator from twice the Kittel frequency to twice the bias frequency plus the magnetization frequency. It scans 3–70 mT in 0.05 mT steps and refines the minimum and sign changes.
 - `boundary_subspace.py` locates the 6 µm fixed-frequency zz zeros for free and pinned spins with exchange stiffness 8.2 pJ/m. It propagates the electromagnetic and magnetization fields across each film and checks the residual at each zero with the film eigenmode solver in `nv_following/exchange_walls.py`.
