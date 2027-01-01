@@ -74,6 +74,15 @@ python3 -B sensitivity.py
 python3 -B figure5.py --output ../Fig5_sign_map.pdf
 ```
 
+## `fixed_frequency_72/` — fixed circular probes and the lower NV trajectory
+
+The [supplementary frequency map](fixed_frequency_72/frequency_window.pdf) overlays the lower NV trajectory on the zero contour at 7.2 µm. Two reversals occur inside 16.5–40 mT at fixed frequencies between about 1.775 and 2.022 GHz. Holding the initial NV frequency fixed puts the second zero at 55.25 mT. The [calculation guide](fixed_frequency_72/README.md) gives the full sweep, grid checks and conductivity controls for Sections 4.3 and 5.2. To check the roots by full-azimuth integration and redraw the supplementary map from the archived tables, run
+
+```sh
+python3 -B fixed_frequency_72/verify.py
+python3 -B fixed_frequency_72/plot.py
+```
+
 ## `nv_disk_average/` — finite ensemble size
 
 [Disk averages](nv_disk_average/disk_average.csv) are projections onto uniform excitations of two disks with 1,000 aligned NV centers each. Their centers lie 3 µm apart along the magnetization. The calculation averages the scattering response over all inter-disk pairs using the squared disk form factor for diameters from 0 to 3 µm.
