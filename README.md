@@ -63,12 +63,13 @@ python3 compare_pinning.py 36 160 > pinning_fine.csv
 
 ## `sign_map/` — zeros of the cross-decay correction (Fig. 5)
 
-The [calculation guide](sign_map/README.md) describes the four distance scans, full-azimuth checks and material controls. The map and control tables give the single-pair scattering correction in mHz. Panel (c) displays it in µHz. Recompute in a writable copy with the following commands.
+The [calculation guide](sign_map/README.md) describes the four distance scans, full-azimuth checks and material controls. The map and control tables give the single-pair scattering correction in mHz. Panel (c) displays it in µHz. The additional check in `sign_map/extra_checks.py` reproduces the two zeros for a circular probe fixed at 1.90 GHz and the linewidth comparison in Sec. 5. The 1.90 GHz probe is separate from the three curves in Fig. 5(c). Recompute in a writable copy with the following commands.
 
 ```sh
 cd sign_map
 python3 -B scan.py
 python3 -B figure5_controls.py
+python3 -B extra_checks.py
 python3 -B sensitivity.py
 python3 -B figure5.py --output ../Fig5_sign_map.pdf
 ```
