@@ -13,7 +13,7 @@ python3 -B figures.py  # optional plots
 
 The four kernel caches are reused if present. For a fresh quadrature run use a fresh copy without kernel_*.npz. The independent finer direct quadrature in kernel.py verifies the interpolated kernel and the continuous disk average. The solver checks the pole expansion against direct linear solves for seed 12345. The archive supplies the reference `results.csv`. Running both branches generates the ten coordinate tables and 40 pole files required for analysis. The two branches can run in parallel after kernel.py has finished.
 
-## Checks for Sec. 4.3 and Appendix C
+## Checks for Sec. 4.4 and Appendix C
 
 For each bias, layout and transition, `readout.py` computes the first-moment difference D1 in the symmetric integration limit. For poles z, residues R and added FWHM w (in Hz), it compares the real part of the sum of `(z - iw/2)(R_plus - R_minus)` with twice the sum of the **interdisk** elements of J + Jsc divided by 1,000. The two residue columns each sum to unity. The code checks both w = 0 and 10,000 Hz to within 0.00001 Hz. The bias difference of D1 agrees with the change due to the cavity alone to within 0.00002 Hz because the direct exchange is fixed. A finite integration window need not reproduce D1.
 

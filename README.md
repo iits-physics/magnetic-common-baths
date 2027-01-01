@@ -18,6 +18,8 @@ With the reference film parameters, the frequency separation divided by the mean
 
 At 6 µm with the reference film parameters, the fixed-frequency cross-decay correction changes sign near 19.67 mT. Both circular transitions of aligned nitrogen-vacancy (NV) centers retain positive corrections throughout the sampled interval as their frequencies follow the bias.
 
+At 7.2 µm the lower NV correction changes sign twice, near 23.65 and 34.51 mT. Figure 5 compares this result with independent walls and with the lower transition held at its frequency at 16.5 mT.
+
 ## Quick start
 
 Use Python 3.10 or later. Run each command block from the project root.
@@ -25,6 +27,7 @@ Use Python 3.10 or later. Run each command block from the project root.
 ```sh
 python3 -m pip install -r requirements.txt
 python3 tensor/reproduce_main_figures.py --from-data
+python3 sign_map/figure5.py --output Fig5_sign_map.pdf
 python3 tensor/check_maxwell.py
 python3 nv_following/validate_circular.py
 python3 referee_checks/returns.py
@@ -34,7 +37,7 @@ python3 referee_checks/measurement_limits.py
 python3 referee_checks/intra_exchange.py
 ```
 
-The first script redraws Figures 1–4 as PDFs in the project root. Omit `--from-data` to recalculate the figure tables using the archived 3 µm bias scan. The Maxwell and circular-projection checks print JSON. The reflection check compares the two independent walls with the full cavity. The mode-ratio check computes the total widths and frequency separation at both biases. The film-sensitivity check varies Gilbert damping and tests the nonconducting limit. The measurement check evaluates the single-pair examples in Sec. 5.1 and Appendix D. The last command reports the spatial variation of direct exchange within each ensemble.
+The first two scripts redraw Figures 1–4 and Figure 5, respectively, as PDFs in the project root. Omit `--from-data` to recalculate the figure tables using the archived 3 µm bias scan. The Maxwell and circular-projection checks print JSON. The reflection check compares the two independent walls with the full cavity. The mode-ratio check computes the total widths and frequency separation at both biases. The film-sensitivity check varies Gilbert damping and tests the nonconducting limit. The measurement check evaluates the single-pair examples in Sec. 5.1 and Appendix D. The last command reports the spatial variation of direct exchange within each ensemble.
 
 The commands below that redirect output or specify a CSV filename overwrite the corresponding local data files.
 
@@ -58,6 +61,18 @@ python3 validate_circular.py > validation.json
 python3 compare_pinning.py 36 160 > pinning_fine.csv
 ```
 
+## `sign_map/` — zeros of the cross-decay correction (Fig. 5)
+
+The [calculation guide](sign_map/README.md) describes the four distance scans, full-azimuth checks and material controls. The map and control tables give the single-pair scattering correction in mHz. Panel (c) displays it in µHz. Recompute in a writable copy with the following commands.
+
+```sh
+cd sign_map
+python3 -B scan.py
+python3 -B figure5_controls.py
+python3 -B sensitivity.py
+python3 -B figure5.py --output ../Fig5_sign_map.pdf
+```
+
 ## `nv_disk_average/` — finite ensemble size
 
 [Disk averages](nv_disk_average/disk_average.csv) are projections onto uniform excitations of two disks with 1,000 aligned NV centers each. Their centers lie 3 µm apart along the magnetization. The calculation averages the scattering response over all inter-disk pairs using the squared disk form factor for diameters from 0 to 3 µm.
@@ -69,7 +84,7 @@ cd nv_disk_average
 python3 disk_average.py > disk_average.csv
 ```
 
-## `random_nv/` — spectra of randomly populated disks (Sec. 4.3, Appendix C)
+## `random_nv/` — spectra of randomly populated disks (Sec. 4.4, Appendix C)
 
 For ten fixed layouts of 1,000 aligned NV centers per disk, the solver diagonalizes the full complex matrix at both biases on each branch. The two drive phases excite many modes. The first-moment difference in the symmetric integration limit equals twice the projected exchange in Hz, even when the peaks depend on the full line shape. The [calculation guide](random_nv/README.md) describes the checks and [reference results](random_nv/results.csv).
 
@@ -123,4 +138,4 @@ python3 referee_checks/intra_exchange.py
 
 ## `scalar_reference/` — scalar comparison model
 
-The [scalar benchmark](scalar_reference/README.md) reproduces the static image-series check in Appendix B and the convergence checks in Appendix C. Its historical plot filenames belong to the scalar calculation. Use `tensor/reproduce_main_figures.py` for the figures in the paper.
+The [scalar benchmark](scalar_reference/README.md) reproduces the static image-series check in Appendix B and the convergence checks in Appendix C. Its historical plot filenames belong to the scalar calculation. Use `tensor/reproduce_main_figures.py` for Figures 1–4 and `sign_map/figure5.py` for Figure 5.

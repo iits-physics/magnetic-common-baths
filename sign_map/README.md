@@ -1,0 +1,57 @@
+# Figure 5. Zeros of the cavity correction to cross decay
+
+C = δγ₁₂/(2π) is the scattering contribution to cross decay for a single
+spin pair. The tables use mHz and Fig. 5(c) uses µHz. The correction
+to the symmetric-minus-antisymmetric linewidth difference is 2C.
+The separation is parallel to the magnetization, and the gap is fixed at 3 µm.
+
+## Reproduction
+
+Run from the directory containing this guide with the sibling directories
+in place. To redraw the figure from the archived data, run only the last
+command. The first three commands replace the reference CSVs, so use a
+writable copy. No cached arrays are required.
+
+```sh
+python3 -B scan.py
+python3 -B figure5_controls.py
+python3 -B sensitivity.py
+python3 -B figure5.py --output Fig5_sign_map.pdf
+```
+
+## Tables and checks
+
+- `scan.py` generates `maps.csv` for 135 biases from 3 to 70 mT and
+  351 separations from 1.5 to 12 µm for each of four cases. The labels
+  `zz` and `double` denote the 2.87 GHz normal moment with the reference
+  or doubled film and substrate conductivities. The labels `plus` and
+  `minus` denote the upper and lower NV transitions following the bias.
+  `first_mHz` sums the two isolated-wall responses. `full_mHz` includes
+  all reflections. `later_mHz` is their difference (full minus first).
+  The orientation average and perpendicular configuration use the full
+  cavity. `boundaries.csv` gives the distance zeros from cubic interpolation
+  of each scan in ρ/L. `checks.csv` compares 28 radial nodes per interval
+  and 192 azimuthal subdivisions with 44 and 320 at nine biases per case.
+  The azimuthal integration uses reflection and inversion symmetry.
+- `figure5_controls.py` uses the full azimuthal integral at 7.2 µm for
+  95 biases from 16.5 to 40 mT in `figure5_controls.csv`. The first-return
+  control follows the lower NV frequency. The frozen control retains
+  all reflections and holds the lower circular transition at its frequency
+  at 16.5 mT (about 2.408 GHz). `figure5_roots.csv` gives zeros refined
+  with the full solver and the minimum of the lower NV zero contour.
+  Only the full, frequency-tracking calculation yields two crossings
+  at this separation, near 23.65 and 34.51 mT.
+- `sensitivity.py` generates `sensitivity.csv`. The distance column gives the first zero as separation increases from 1.5 µm. For local films, reducing
+  both conductivities by 10% moves the minimum zero distance from 7.08 to
+  7.27 µm. The correction stays positive at sampled biases at 7.2 µm and
+  crosses zero twice at 7.4 µm. Increasing α from 0.064 to 0.0704 at
+  reference conductivities moves the minimum to 7.198 µm. At 7.2 µm the negative interval then spans about 1.4 mT. The separate
+  dipole-exchange calculation uses 8.2 pJ/m, reference conductivities
+  and either free or fully pinned surfaces. It samples 13 biases per
+  boundary condition at 7.2 µm. For free surfaces it also reports the
+  residuals on a finer grid at the two zeros. All pinned samples are
+  positive. Blank distances indicate that only the 7.2 µm pair was tested.
+
+The two quadrature implementations share a film reflection solver. These
+tests assess numerical convergence and model sensitivity. Sign maps
+interpolate finite samples and do not imply a universal number of zeros.
