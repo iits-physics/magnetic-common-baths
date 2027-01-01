@@ -25,8 +25,9 @@ POSITIVE, NEGATIVE = "#c6e4f4", "#f9ceb4"
 
 
 def read_maps():
-    """Extract the parallel full-cavity maps for the specified bias interval."""
+    """Extract full-cavity maps and the lower NV independent-wall control."""
     maps = {"zz": {}, "minus": {}}
+    independent = {}
     with (HERE / "maps.csv").open(newline="") as stream:
         for row in csv.DictReader(stream):
             probe = row["probe"]
@@ -34,14 +35,16 @@ def read_maps():
             if probe in maps and B_MIN <= b <= B_MAX:
                 rho = L_UM * float(row["rho_over_L"])
                 maps[probe].setdefault(b, {})[rho] = float(row["full_mHz"])
-    return maps
+                if probe == "minus":
+                    independent.setdefault(b, {})[rho] = float(row["first_mHz"])
+    return maps, independent
 
 
 def mark(ax, x, y):
     ax.plot(x, y, "o", ms=4.7, mfc="white", mec=INK, mew=1.05, zorder=5)
 
 
-def sign_panel(ax, rows, cut, limits, ticks, labels):
+def zero_contour(rows):
     """Interpolate the unique zero along each row, then interpolate in bias."""
     bias = np.array(sorted(rows))
     rho = np.array(sorted(rows[bias[0]]))
@@ -52,14 +55,20 @@ def sign_panel(ax, rows, cut, limits, ticks, labels):
     for row in values:
         root, = PchipInterpolator(rho, row).roots(extrapolate=False)
         boundary.append(root)
+    return PchipInterpolator(bias, boundary)
+
+
+def sign_panel(ax, rows, cut, limits, ticks, labels, independent=None):
     dense = np.linspace(B_MIN, B_MAX, 600)
-    curve = PchipInterpolator(bias, boundary)
+    curve = zero_contour(rows)
     zero = curve(dense)
     ax.set(xlim=limits, xticks=ticks, xlabel=r"Separation $\rho$ ($\mu$m)")
     ax.set_facecolor(NEGATIVE)
     ax.fill_betweenx(dense, limits[0], zero, color=POSITIVE, lw=0)
     ax.plot(zero, dense, lw=1.65, color=INK)
     ax.axvline(cut, lw=1.1, color=INK, ls=":")
+    if independent is not None:
+        ax.plot(zero_contour(independent)(dense), dense, lw=1.75, color=RED, ls="--")
     for b in curve.solve(cut, extrapolate=False):
         mark(ax, cut, b)
     for (x, y), text, color in zip(labels, (r"$C>0$", r"$C<0$"), (BLUE, RED)):
@@ -70,7 +79,7 @@ def draw(path):
     mpl.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9,
                          "axes.labelsize": 10, "axes.spines.top": False,
                          "axes.spines.right": False, "pdf.fonttype": 42})
-    maps = read_maps()
+    maps, independent = read_maps()
     data = np.genfromtxt(HERE / "figure5_controls.csv", delimiter=",", names=True)
     bias = data["B_mT"]
     fig, axes = plt.subplots(1, 3, figsize=(7.45, 3.58), sharey=True,
@@ -78,7 +87,7 @@ def draw(path):
     fig.subplots_adjust(left=.085, right=.98, top=.9, bottom=.285, wspace=.16)
     for ax, title in zip(axes, ("(a)  Fixed $zz$, 2.87 GHz", "(b)  Lower NV",
                                 r"(c)  Lower NV, $\rho=7.2\,\mu\mathrm{m}$")):
-        ax.set_title(title, loc="left", fontsize=10, fontweight="semibold", pad=7)
+        ax.set_title(title, loc="left", fontsize=10, fontweight="bold", pad=7)
         ax.set(ylim=(B_MIN, B_MAX), yticks=[16.5, 20, 25, 30, 35, 40],
                yticklabels=["16.5", "20", "25", "30", "35", "40"])
         ax.tick_params(length=3)
@@ -86,7 +95,7 @@ def draw(path):
     sign_panel(axes[0], maps["zz"], 6., (4., 7.2), [4, 5, 6, 7],
                [(4.67, 22.5), (6.54, 31)])
     sign_panel(axes[1], maps["minus"], 7.2, (6.6, 8.55), [6.6, 7.2, 7.8, 8.4],
-               [(6.9, 22.5), (7.98, 31)])
+               [(6.88, 35.5), (7.98, 31)], independent)
     ax = axes[2]
     ax.set(xlim=(-7, 16), xticks=[-5, 0, 5, 10, 15],
            xlabel=r"$C=\delta\gamma_{12}/(2\pi)$ ($\mu$Hz)")
@@ -100,6 +109,8 @@ def draw(path):
         ax.plot(1e3 * data[field], bias, color=color, ls=ls, lw=1.75, label=label)
     for b in PchipInterpolator(bias, data["full_mHz"]).roots(extrapolate=False):
         mark(ax, 0., b)
+    b_first, = PchipInterpolator(bias, data["first_mHz"]).roots(extrapolate=False)
+    ax.plot(0., b_first, "s", ms=4.7, mfc="white", mec=RED, mew=1.05, zorder=5)
     fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=3,
                frameon=False, fontsize=8.6, handlelength=2.5, handletextpad=.5,
                columnspacing=1.45, bbox_to_anchor=(.51, .013))

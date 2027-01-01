@@ -18,7 +18,7 @@ With the reference film parameters, the frequency separation divided by the mean
 
 At 6 µm with the reference film parameters, the fixed-frequency cross-decay correction changes sign near 19.67 mT. Both circular transitions of aligned nitrogen-vacancy (NV) centers retain positive corrections throughout the sampled interval as their frequencies follow the bias.
 
-At 7.2 µm the lower NV correction changes sign twice, near 23.65 and 34.51 mT. Figure 5 compares this result with independent walls and with the lower transition held at its frequency at 16.5 mT.
+At 7.2 µm the lower NV correction changes sign once for independent walls (36.19 mT) and twice in the full cavity (23.65 and 34.51 mT). At 16.5 mT, multiple reflections shift the first spatial zero from 6.86 to 8.34 µm. The red dashed curve in Figure 5(b) shows the independent-wall boundary. The shading refers to the full cavity.
 
 ## Quick start
 
@@ -63,13 +63,16 @@ python3 compare_pinning.py 36 160 > pinning_fine.csv
 
 ## `sign_map/` — zeros of the cross-decay correction (Fig. 5)
 
-The [calculation guide](sign_map/README.md) describes the four distance scans, full-azimuth checks and material controls. The map and control tables give the single-pair scattering correction in mHz. Panel (c) displays it in µHz. The additional check in `sign_map/extra_checks.py` reproduces the two zeros for a circular probe fixed at 1.90 GHz and the linewidth comparison in Sec. 5. The 1.90 GHz probe is separate from the three curves in Fig. 5(c). Recompute in a writable copy with the following commands.
+The [calculation guide](sign_map/README.md) describes the four distance scans, full-azimuth checks and material controls. The map and control tables give the single-pair scattering correction in mHz. Panel (c) displays it in µHz. The additional check in `sign_map/extra_checks.py` reproduces the two zeros for a circular probe fixed at 1.90 GHz and the linewidth comparison in Sec. 5. The 1.90 GHz probe is separate from the three curves in Fig. 5(c).
+
+The [single-wall check](sign_map/single_wall.csv) tracks the first spatial zero with either wall removed. At 7.00 µm the initial lower NV frequency is held fixed, giving two crossings. A separate example at 7.006 µm follows the lower NV frequency and gives three crossings. Neither example is a curve in Figure 5(c). Recompute in a writable copy with the following commands.
 
 ```sh
 cd sign_map
 python3 -B scan.py
 python3 -B figure5_controls.py
 python3 -B extra_checks.py
+python3 -B single_wall.py
 python3 -B sensitivity.py
 python3 -B figure5.py --output ../Fig5_sign_map.pdf
 ```

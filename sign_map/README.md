@@ -1,7 +1,7 @@
 # Figure 5. Zeros of the cavity correction to cross decay
 
 C = δγ₁₂/(2π) is the scattering contribution to cross decay for a single
-spin pair. The tables use mHz and Fig. 5(c) uses µHz. The correction
+spin pair. The maps use mHz. Figure 5(c) and the single-wall table use µHz. The correction
 to the symmetric-minus-antisymmetric linewidth difference is 2C.
 The separation is parallel to the magnetization, and the gap is fixed at 3 µm.
 
@@ -9,13 +9,14 @@ The separation is parallel to the magnetization, and the gap is fixed at 3 µm.
 
 Run from the directory containing this guide with the sibling directories
 in place. To redraw the figure from the archived data, run only the last
-command. The first four commands replace the reference CSVs, so use a
+command. The first five commands replace the reference CSVs, so use a
 writable copy. No cached arrays are required.
 
 ```sh
 python3 -B scan.py
 python3 -B figure5_controls.py
 python3 -B extra_checks.py
+python3 -B single_wall.py
 python3 -B sensitivity.py
 python3 -B figure5.py --output Fig5_sign_map.pdf
 ```
@@ -42,6 +43,18 @@ python3 -B figure5.py --output Fig5_sign_map.pdf
   with the full solver and the minimum of the lower NV zero contour.
   Of the three curves in panel (c), only the full cavity with frequency
   tracking gives two crossings, near 23.65 and 34.51 mT.
+- `single_wall.py` writes `single_wall.csv`. The upper and lower films are
+  evaluated separately at 1.5 µm from the pair, each with its own substrate.
+  A half-turn about the spin separation interchanges the walls and reverses
+  both moments, so the two rates coincide. Their sum gives the independent
+  walls in Fig. 5(b,c) when evaluated at the same separation and frequency.
+  The script checks one spatial zero from 1.5 to 12 µm at each sampled bias
+  and refines the field crossings. Rows marked `root` use both directions of
+  propagation for each wall with 28 radial nodes per interval and 192 azimuths.
+  At 7.00 µm the lower circular polarization at the unrounded initial frequency
+  (2.40758830213 GHz) gives zeros at 19.69 and 24.08 mT. A supplementary
+  test at 7.006 µm follows the lower NV transition and finds three crossings
+  (19.86, 23.24 and 27.25 mT). Neither test uses the 7.2 µm cut in Fig. 5.
 - `extra_checks.py` writes `extra_checks.csv` for two separate comparisons
   at 7.2 µm. A circular probe fixed at 1.90 GHz with the polarization
   of the lower NV transition gives zeros at 22.04 and 34.36 mT. This
